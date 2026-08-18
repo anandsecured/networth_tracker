@@ -1,0 +1,220 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum AssetType {
+  MUTUAL_FUND
+  STOCK
+  ETF
+  GOLD
+  CASH
+  RETIREMENT
+  OTHER
+}
+
+enum AssetCategory {
+  INVESTMENT
+  EMERGENCY_RESERVE
+  RETIREMENT
+  OTHER
+}
+
+enum MutualFundTransactionType {
+  BUY
+  SELL
+  DIVIDEND
+}
+
+enum EmergencyFundAccountType {
+  BANK
+  SAVINGS
+  ARBITRAGE_FUND
+}
+
+enum StockHoldingType {
+  STOCK
+  ETF
+}
+
+enum GoldForm {
+  COIN
+  BAR
+  JEWELLERY
+}
+
+enum RetirementAccountType {
+  EPF
+  PPF
+  NPS
+}
+
+model Asset {
+  id          String                  @id @default(cuid())
+  name        String
+  assetType   AssetType
+  category    AssetCategory
+  subCategory String?
+  symbol      String?
+  schemeCode  String?
+  isin        String?
+  currency    String                  @default("INR")
+  active      Boolean                 @default(true)
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+
+  mutualFundTransactions MutualFundTransaction[]
+
+  @@index([assetType])
+  @@index([category])
+  @@index([schemeCode])
+  @@unique([assetType, schemeCode], map: "asset_type_scheme_code_unique")
+}
+
+model MutualFundTransaction {
+  id              String                     @id @default(cuid())
+  date            DateTime
+  assetId         String
+  transactionType MutualFundTransactionType
+  platform        String
+  amount          Decimal
+  units           Decimal
+  nav             Decimal?
+  notes           String?
+  importedFrom    String?
+  createdAt       DateTime                   @default(now())
+
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  @@index([assetId, date])
+  @@index([transactionType])
+}
+
+model NavPrice {
+  id         String   @id @default(cuid())
+  schemeCode String
+  nav        Decimal
+  navDate    DateTime
+  source     String
+  fetchedAt  DateTime @default(now())
+
+  @@index([schemeCode, navDate])
+  @@unique([schemeCode, navDate], map: "scheme_code_nav_date_unique")
+}
+
+model EmergencyFundAccount {
+  id             String                   @id @default(cuid())
+  name           String
+  type           EmergencyFundAccountType
+  currentBalance Decimal
+  targetAmount   Decimal?
+  active         Boolean                  @default(true)
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  @@index([type])
+}
+
+model StockHolding {
+  id          String           @id @default(cuid())
+  symbol      String
+  exchange    String
+  companyName String
+  assetType   StockHoldingType
+  quantity    Decimal
+  averageCost Decimal
+  notes       String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([symbol, exchange])
+  @@unique([symbol, exchange], map: "symbol_exchange_unique")
+}
+
+model MarketPrice {
+  id        String   @id @default(cuid())
+  symbol    String
+  exchange  String
+  price     Decimal
+  priceDate DateTime
+  source    String
+  fetchedAt DateTime @default(now())
+
+  @@index([symbol, exchange, priceDate])
+  @@unique([symbol, exchange, priceDate], map: "symbol_exchange_price_date_unique")
+}
+
+model GoldHolding {
+  id            String   @id @default(cuid())
+  description   String
+  form          GoldForm
+  grams         Decimal
+  purity        Decimal
+  purchasePrice Decimal
+  purchaseDate  DateTime
+  makingCharge  Decimal?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model GoldPrice {
+  id              String   @id @default(cuid())
+  pricePerGram24K Decimal
+  priceDate       DateTime
+  source          String
+  fetchedAt       DateTime @default(now())
+
+  @@unique([priceDate], map: "gold_price_date_unique")
+}
+
+model RetirementAccount {
+  id                  String                @id @default(cuid())
+  name                String
+  type                RetirementAccountType
+  currentBalance      Decimal
+  monthlyContribution Decimal?
+  annualContribution  Decimal?
+  lastUpdated         DateTime
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+
+  @@unique([name, type], map: "retirement_name_type_unique")
+}
+
+model NetWorthSnapshot {
+  id               String   @id @default(cuid())
+  snapshotDate     DateTime
+  emergencyReserve Decimal
+  mutualFunds      Decimal
+  stocks           Decimal
+  gold             Decimal
+  epf              Decimal
+  ppf              Decimal
+  nps              Decimal
+  totalNetWorth    Decimal
+  createdAt        DateTime @default(now())
+
+  @@unique([snapshotDate], map: "snapshot_date_unique")
+}
+
+model InvestmentPlan {
+  id            String   @id @default(cuid())
+  assetCategory String
+  monthlyTarget Decimal?
+  annualTarget  Decimal
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model AppSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
