@@ -1,0 +1,18 @@
+services:
+  networth-tracker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: networth-tracker:latest
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "file:./dev.db"
+      STOCK_QUOTE_PROVIDER: "YAHOO"
+      GOLD_PRICE_PROVIDER: "NONE"
+    volumes:
+      - networth-data:/app/prisma
+    restart: unless-stopped
+
+volumes:
+  networth-data:
