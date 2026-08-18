@@ -31,7 +31,19 @@ export async function getEmergencyFundSummary() {
   );
 
   const nearCashFromAccounts = accounts
-    .filter((account) => account.type === EmergencyFundAccountType.ARBITRAGE_FUND)
+    .filter((account) => {
+      if (account.type !== EmergencyFundAccountType.ARBITRAGE_FUND) {
+        return false;
+      }
+
+      const accountName = account.name.trim().toLowerCase();
+      const mirrorsMutualFund = invescoLikeFunds.some((holding) => {
+        const fundName = holding.fundName.trim().toLowerCase();
+        return accountName.length > 0 && fundName.includes(accountName);
+      });
+
+      return !mirrorsMutualFund;
+    })
     .reduce((sum, account) => sum + toNumber(account.currentBalance), 0);
 
   const nearCashValue = nearCashFromMutualFunds + nearCashFromAccounts;

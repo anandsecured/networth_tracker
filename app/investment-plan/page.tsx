@@ -39,16 +39,18 @@ async function updateInvestmentPlan(formData: FormData) {
   "use server";
 
   const id = String(formData.get("id") ?? "");
+  const assetCategory = String(formData.get("assetCategory") ?? "").trim();
   const monthlyTarget = numberValue(formData.get("monthlyTarget"));
   const annualTarget = numberValue(formData.get("annualTarget"));
 
-  if (!id || annualTarget <= 0) {
-    throw new Error("A valid plan and annual target are required.");
+  if (!id || !planCategories.includes(assetCategory) || annualTarget <= 0) {
+    throw new Error("A valid category, plan, and annual target are required.");
   }
 
   await prisma.investmentPlan.update({
     where: { id },
     data: {
+      assetCategory,
       monthlyTarget: monthlyTarget > 0 ? monthlyTarget : null,
       annualTarget,
     },
@@ -176,6 +178,9 @@ export default async function InvestmentPlanPage() {
                   <div className="flex gap-2">
                     <form action={updateInvestmentPlan} className="flex gap-2">
                       <input type="hidden" name="id" value={plan.id} />
+                      <select name="assetCategory" defaultValue={plan.assetCategory} aria-label="Investment category" className="w-32 rounded border border-emerald-900/15 px-2 py-1 text-xs">
+                        {planCategories.map((category) => <option key={category}>{category}</option>)}
+                      </select>
                       <input type="number" name="monthlyTarget" defaultValue={plan.monthlyTarget ? Number(plan.monthlyTarget) : ""} min="0" step="0.01" aria-label="Monthly target" className="w-24 rounded border border-emerald-900/15 px-2 py-1 text-xs" />
                       <input type="number" name="annualTarget" defaultValue={annualTarget} min="0" step="0.01" aria-label="Annual target" className="w-24 rounded border border-emerald-900/15 px-2 py-1 text-xs" />
                       <Button type="submit" size="sm">Save</Button>

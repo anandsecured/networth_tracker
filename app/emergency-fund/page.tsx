@@ -85,7 +85,7 @@ export default async function EmergencyFundPage() {
           <CardContent>
             <p className="text-2xl font-semibold text-emerald-950">{formatInr(summary.nearCashValue)}</p>
             <p className="mt-1 text-xs text-emerald-900/75">MF near-cash: {formatInr(summary.nearCashFromMutualFunds)}</p>
-            <p className="text-xs text-emerald-900/75">Arbitrage fund accounts: {formatInr(summary.nearCashFromAccounts)}</p>
+            <p className="text-xs text-emerald-900/75">Separate arbitrage accounts: {formatInr(summary.nearCashFromAccounts)}</p>
             <p className="text-xs text-emerald-900/75">Near-Cash is not a guaranteed cash balance.</p>
           </CardContent>
         </Card>

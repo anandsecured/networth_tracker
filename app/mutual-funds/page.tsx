@@ -103,17 +103,19 @@ export default async function MutualFundsPage() {
     }),
     getMutualFundHoldings(),
     prisma.mutualFundTransaction.findMany({
+      where: { asset: { category: AssetCategory.INVESTMENT } },
       include: { asset: { select: { name: true, schemeCode: true } } },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
       take: 25,
     }),
   ]);
 
-  const investedTotal = holdings.reduce((sum, holding) => sum + holding.investedCapital, 0);
-  const currentTotal = holdings.reduce((sum, holding) => sum + (holding.currentValue ?? 0), 0);
-  const gainTotal = holdings.reduce((sum, holding) => sum + (holding.gainLoss ?? 0), 0);
+  const investmentHoldings = holdings.filter((holding) => holding.category === AssetCategory.INVESTMENT);
+  const investedTotal = investmentHoldings.reduce((sum, holding) => sum + holding.investedCapital, 0);
+  const currentTotal = investmentHoldings.reduce((sum, holding) => sum + (holding.currentValue ?? 0), 0);
+  const gainTotal = investmentHoldings.reduce((sum, holding) => sum + (holding.gainLoss ?? 0), 0);
   const returnPct = investedTotal > 0 ? (gainTotal / investedTotal) * 100 : 0;
-  const valuedHoldings = holdings.filter((holding) => holding.currentValue !== null).length;
+  const valuedHoldings = investmentHoldings.filter((holding) => holding.currentValue !== null).length;
 
   return (
     <div className="space-y-5">
@@ -122,7 +124,7 @@ export default async function MutualFundsPage() {
         <div className="space-y-3">
           <Card>
             <CardHeader>
-              <CardTitle>Investment & Returns</CardTitle>
+              <CardTitle>Investment Mutual Funds</CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4 lg:grid-cols-2">
               <div>
@@ -140,7 +142,7 @@ export default async function MutualFundsPage() {
               <div>
                 <p className="text-xs text-emerald-900/70">Return</p>
                 <p className={`font-semibold ${returnPct >= 0 ? "text-emerald-700" : "text-red-700"}`}>{returnPct.toFixed(2)}%</p>
-                <p className="text-[11px] text-emerald-900/60">{valuedHoldings}/{holdings.length} holdings valued</p>
+                <p className="text-[11px] text-emerald-900/60">{valuedHoldings}/{investmentHoldings.length} holdings valued</p>
               </div>
             </CardContent>
           </Card>
@@ -159,7 +161,10 @@ export default async function MutualFundsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Current Mutual Fund Holdings</CardTitle>
+          <CardTitle>Investment Mutual Fund Holdings</CardTitle>
+          <p className="text-sm text-emerald-900/70">
+            Emergency-reserve mutual funds, including Invesco Arbitrage, are tracked under Emergency Fund.
+          </p>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <table className="w-full min-w-[980px] text-sm">
@@ -178,7 +183,7 @@ export default async function MutualFundsPage() {
               </tr>
             </thead>
             <tbody>
-              {holdings.map((holding) => (
+              {investmentHoldings.map((holding) => (
                 <tr key={holding.assetId} className="border-b border-emerald-900/8 align-top">
                   <td className="py-3 pr-3">
                     <p className="font-medium text-emerald-950">{holding.fundName}</p>
@@ -216,7 +221,7 @@ export default async function MutualFundsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Recent Mutual Fund Transactions</CardTitle>
+          <CardTitle>Recent Investment Mutual Fund Transactions</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-sm">

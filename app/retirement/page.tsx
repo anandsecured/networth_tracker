@@ -1,3 +1,4 @@
+import { RetirementAccountType } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
 import { Button } from "@/components/ui/button";
@@ -86,6 +87,39 @@ async function updateRetirementContribution(formData: FormData) {
       annualContribution,
       lastUpdated: new Date(),
     },
+  });
+
+  revalidatePath("/retirement");
+  revalidatePath("/dashboard");
+}
+
+async function updateRetirementAccountDetails(formData: FormData) {
+  "use server";
+
+  const accountId = String(formData.get("accountId") ?? "");
+  const name = String(formData.get("name") ?? "").trim();
+  const type = String(formData.get("type") ?? "").toUpperCase() as RetirementAccountType;
+
+  if (!accountId || !name || !Object.values(RetirementAccountType).includes(type)) {
+    throw new Error("Valid account name and type are required.");
+  }
+
+  const duplicate = await prisma.retirementAccount.findFirst({
+    where: {
+      name,
+      type,
+      NOT: { id: accountId },
+    },
+    select: { id: true },
+  });
+
+  if (duplicate) {
+    throw new Error("An account with this name and type already exists.");
+  }
+
+  await prisma.retirementAccount.update({
+    where: { id: accountId },
+    data: { name, type },
   });
 
   revalidatePath("/retirement");
@@ -260,6 +294,37 @@ export default async function RetirementPage() {
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <details className="space-y-2 rounded-lg border border-blue-900/10 bg-white/45 p-3 sm:col-span-2 lg:col-span-3">
+                  <summary className="cursor-pointer text-xs font-medium text-blue-950">Edit Account Name / Type</summary>
+                  <form action={updateRetirementAccountDetails} className="grid gap-2 sm:grid-cols-[1fr_160px_auto] sm:items-end">
+                    <input type="hidden" name="accountId" value={account.id} />
+                    <div>
+                      <label htmlFor={`account-name-${account.id}`} className="mb-1 block text-xs text-blue-900/75">Account Name</label>
+                      <input
+                        id={`account-name-${account.id}`}
+                        name="name"
+                        defaultValue={account.name}
+                        required
+                        className="w-full rounded border border-blue-900/15 px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor={`account-type-${account.id}`} className="mb-1 block text-xs text-blue-900/75">Type</label>
+                      <select
+                        id={`account-type-${account.id}`}
+                        name="type"
+                        defaultValue={account.type}
+                        className="w-full rounded border border-blue-900/15 px-3 py-2 text-sm"
+                      >
+                        <option value="EPF">EPF</option>
+                        <option value="PPF">PPF</option>
+                        <option value="NPS">NPS</option>
+                      </select>
+                    </div>
+                    <Button type="submit" size="sm" className="bg-blue-600 hover:bg-blue-700">Save Details</Button>
+                  </form>
+                </details>
+
                 {/* Update Balance */}
                 <form action={updateRetirementBalance} className="space-y-2">
                   <input type="hidden" name="accountId" value={account.id} />
