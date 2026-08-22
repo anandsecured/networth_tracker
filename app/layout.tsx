@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Net Worth Tracker",
-  description: "Personal net worth and investment tracking dashboard",
+  title: "Portfolio Tracker",
+  description: "Bare-bones investment tracker with customizable investment types",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

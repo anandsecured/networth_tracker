@@ -1,85 +1,85 @@
 import { AllocationChart } from "@/components/dashboard/allocation-chart";
 import { SummaryCard } from "@/components/dashboard/summary-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getDashboardData } from "@/lib/services/dashboard";
+import { getInvestmentOverview } from "@/lib/services/investments";
 import { formatInr } from "@/lib/utils";
 
-const allocationColors = {
-  emergencyReserve: "#2f855a",
-  mutualFunds: "#14532d",
-  stocksEtf: "#166534",
-  gold: "#7c9a3f",
-  epf: "#355e3b",
-  ppf: "#4c7a5f",
-  nps: "#79a37f",
-} as const;
+const palette = ["#166534", "#15803d", "#65a30d", "#0f766e", "#0f766e", "#14532d", "#365314"] as const;
 
 export default async function DashboardPage() {
-  const { summary, allocation, emergency, warnings } = await getDashboardData();
+  const { summary, types } = await getInvestmentOverview();
 
-  const slices = [
-    { name: "Emergency Reserve", value: allocation.emergencyReserve, color: allocationColors.emergencyReserve },
-    { name: "Mutual Funds", value: allocation.mutualFunds, color: allocationColors.mutualFunds },
-    { name: "Stocks / ETFs", value: allocation.stocksEtf, color: allocationColors.stocksEtf },
-    { name: "Gold", value: allocation.gold, color: allocationColors.gold },
-    { name: "EPF", value: allocation.epf, color: allocationColors.epf },
-    { name: "PPF", value: allocation.ppf, color: allocationColors.ppf },
-    { name: "NPS", value: allocation.nps, color: allocationColors.nps },
-  ];
+  const slices = types
+    .filter((type) => type.currentValue > 0)
+    .map((type, index) => ({
+      name: type.name,
+      value: type.currentValue,
+      color: palette[index % palette.length],
+    }));
 
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
-          title="Total Net Worth"
-          value={summary.totalNetWorth}
-          description="All tracked categories"
+          title="Total Portfolio Value"
+          value={summary.totalCurrentValue}
+          description="Sum of all investment entries"
         />
         <SummaryCard
-          title="Investment Value"
-          value={summary.investmentValue}
-          description="Mutual funds, stocks, gold and retirement"
+          title="Total Invested"
+          value={summary.totalInvestedValue}
+          description="Total amount you have invested"
         />
         <SummaryCard
-          title="Emergency Reserve"
-          value={summary.emergencyReserve}
-          description="Immediate cash + near-cash (MF + arbitrage accounts)"
-        />
-        <SummaryCard
-          title="Total Gain/Loss"
+          title="Gain / Loss"
           value={summary.totalGainLoss}
-          description={`Return ${summary.investmentReturnPct.toFixed(2)}%`}
+          description={summary.totalGainLoss >= 0 ? "Overall gain" : "Overall loss"}
         />
+        <Card className="bg-gradient-to-br from-white/96 to-emerald-50/75">
+          <CardHeader>
+            <p className="text-sm text-emerald-900/80">Investment Types</p>
+            <CardTitle className="text-2xl text-emerald-950">{summary.typeCount}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-xs text-emerald-900/75">{summary.entryCount} total holdings tracked</p>
+          </CardContent>
+        </Card>
       </div>
 
-      <AllocationChart slices={slices} />
+      {slices.length > 0 ? (
+        <AllocationChart slices={slices} />
+      ) : (
+        <Card className="bg-gradient-to-br from-white/96 to-emerald-50/75">
+          <CardHeader>
+            <CardTitle>Start Tracking Your Investments</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm text-emerald-950/85">
+            <p>No investment entries available yet.</p>
+            <p>Add your first investment type and entry from the Investments page.</p>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="bg-gradient-to-br from-emerald-50/88 to-lime-50/70">
           <CardHeader>
-            <CardTitle>Emergency Reserve Status</CardTitle>
+            <CardTitle>Portfolio Snapshot</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm text-emerald-950/90">
-            <p>Immediate Cash: {formatInr(emergency.immediateCash)}</p>
-            <p>Near-Cash (MF + Arbitrage accounts): {formatInr(emergency.nearCashValue)}</p>
-            <p>Total Reserve: {formatInr(summary.emergencyReserve)}</p>
-            <p>Target: {formatInr(emergency.targetReserve)}</p>
-            <p>Funding: {summary.emergencyFundingPct.toFixed(1)}%</p>
-            <p>Coverage: {summary.emergencyCoverageMonths.toFixed(1)} months</p>
+            <p>Current Value: {formatInr(summary.totalCurrentValue)}</p>
+            <p>Invested Value: {formatInr(summary.totalInvestedValue)}</p>
+            <p>Difference: {formatInr(summary.totalGainLoss)}</p>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-br from-teal-50/88 to-emerald-50/72">
           <CardHeader>
-            <CardTitle>Data Freshness and Warnings</CardTitle>
+            <CardTitle>How This Version Works</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm text-emerald-950/85">
-            {warnings.length === 0 ? (
-              <p>No active warnings. Market data appears available for tracked funds.</p>
-            ) : (
-              warnings.map((warning) => <p key={warning}>{warning}</p>)
-            )}
-            <p>Stocks and Gold are not yet included in valuation until their modules are implemented.</p>
+            <p>This app now starts with zero template data.</p>
+            <p>You create custom investment types (for example: Crypto, Real Estate, Bonds).</p>
+            <p>Then add entries under each type with current and invested values.</p>
           </CardContent>
         </Card>
       </div>

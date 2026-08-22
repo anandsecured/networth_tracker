@@ -9,36 +9,9 @@ import { cn } from "@/lib/utils";
 const navSections = [
   {
     title: "Main",
-    items: [{ label: "Dashboard", href: "/dashboard" }],
-  },
-  {
-    title: "Portfolio",
     items: [
-      { label: "Mutual Funds", href: "/mutual-funds" },
-      { label: "Stocks & ETFs", href: "/stocks" },
-      { label: "Gold", href: "/gold" },
-    ],
-  },
-  {
-    title: "Cash & Safety",
-    items: [{ label: "Emergency Fund", href: "/emergency-fund" }],
-  },
-  {
-    title: "Retirement",
-    items: [{ label: "EPF / PPF / NPS", href: "/retirement" }],
-  },
-  {
-    title: "Planning",
-    items: [
-      { label: "Investment Plan", href: "/investment-plan" },
-      { label: "Net Worth History", href: "/net-worth-history" },
-    ],
-  },
-  {
-    title: "Data",
-    items: [
-      { label: "Transactions", href: "/transactions" },
-      { label: "Market Data", href: "/market-data" },
+      { label: "Dashboard", href: "/dashboard" },
+      { label: "Investments", href: "/investments" },
     ],
   },
   {
@@ -63,8 +36,8 @@ export function AppShell({
               <WalletCards className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Personal Finance</p>
-              <p className="font-semibold tracking-tight text-emerald-950">Net Worth Tracker</p>
+              <p className="text-sm text-muted-foreground">Investment Tracking</p>
+              <p className="font-semibold tracking-tight text-emerald-950">Portfolio Tracker</p>
             </div>
           </Link>
 
@@ -101,10 +74,10 @@ export function AppShell({
           <div className="mt-8 rounded-lg border border-dashed border-emerald-700/30 bg-gradient-to-br from-emerald-100 to-lime-100 p-3 text-xs text-emerald-950">
             <p className="mb-1 flex items-center gap-2 font-medium">
               <ShieldCheck className="h-3.5 w-3.5" />
-              Phase 1 Foundation
+              Bare-Bones Mode
             </p>
             <p>
-              Market APIs are intentionally disabled. Values shown on the dashboard are demo data.
+              Start with zero data and define your own investment types and entries.
             </p>
           </div>
         </aside>
@@ -113,11 +86,11 @@ export function AppShell({
           <header className="mb-6 flex items-center justify-between rounded-xl border border-emerald-900/10 bg-gradient-to-r from-white/88 to-emerald-50/75 px-4 py-3 backdrop-blur">
             <div>
               <p className="text-sm text-muted-foreground">Source of truth</p>
-              <h1 className="text-lg font-semibold tracking-tight text-emerald-950">Personal Net Worth Tracker</h1>
+              <h1 className="text-lg font-semibold tracking-tight text-emerald-950">Custom Investment Tracker</h1>
             </div>
             <div className="hidden items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-100 to-lime-100 px-3 py-2 text-xs text-emerald-900 sm:flex">
               <Landmark className="h-3.5 w-3.5" />
-              Single-user local mode
+              Template-free setup
             </div>
           </header>
           {children}

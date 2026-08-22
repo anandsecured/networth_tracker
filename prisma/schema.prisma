@@ -218,3 +218,48 @@ model AppSetting {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model UserProfile {
+  id        String            @id
+  name      String
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  investmentTypes   InvestmentType[]
+  investmentEntries InvestmentEntry[]
+}
+
+model InvestmentType {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  notes     String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    UserProfile       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries InvestmentEntry[]
+
+  @@index([userId])
+  @@unique([userId, name], map: "user_investment_type_name_unique")
+}
+
+model InvestmentEntry {
+  id               String   @id @default(cuid())
+  userId           String
+  investmentTypeId String
+  name             String
+  currentValue     Decimal
+  investedValue    Decimal?
+  notes            String?
+  asOfDate         DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user           UserProfile    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  investmentType InvestmentType @relation(fields: [investmentTypeId], references: [id], onDelete: Restrict)
+
+  @@index([userId, investmentTypeId])
+  @@index([investmentTypeId])
+}
